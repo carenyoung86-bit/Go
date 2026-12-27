@@ -13,14 +13,16 @@ export async function createClient() {
           return cookieStore.getAll();
         },
 
-        setAll(cookiesToSet, _headers) {
+        setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
+            cookiesToSet.forEach(
+              ({ name, value, options }) => {
+                cookieStore.set(name, value, options);
+              }
+            );
           } catch {
-            // Server Components cannot always write cookies.
-            // The root proxy handles session refresh.
+            // Cookie writes from Server Components
+            // are handled by the Next.js proxy.
           }
         },
       },
