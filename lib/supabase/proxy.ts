@@ -33,28 +33,24 @@ export async function updateSession(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
 
+  const claims = data?.claims;
   const pathname = request.nextUrl.pathname;
 
-  // These pages must be accessible without an active session.
-  // The password page still requires a valid Supabase session
-  // before updateUser() can change any password.
   const publicRoutes = [
     "/login",
     "/forgot-password",
     "/set-password",
+    "/auth/confirm",
   ];
 
   const isPublic =
-    publicRoutes.includes(pathname) ||
-    pathname.startsWith("/auth/");
+    publicRoutes.includes(pathname);
 
-  // Redirect unauthenticated visitors to login.
   if (!claims && !isPublic) {
     const url = request.nextUrl.clone();
+
     url.pathname = "/login";
-    url.searchParams.set("next", pathname);
 
     const redirect = NextResponse.redirect(url);
 
@@ -65,7 +61,6 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   }
 
-  // Check database permissions for protected pages.
   if (claims && !isPublic) {
     const userId = String(claims.sub ?? "");
 
@@ -81,6 +76,7 @@ export async function updateSession(request: NextRequest) {
 
     if (!allowed) {
       const url = request.nextUrl.clone();
+
       url.pathname = "/login";
       url.searchParams.set("reason", "not-approved");
 
