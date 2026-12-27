@@ -33,32 +33,25 @@ export async function updateSession(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
-
   const claims = data?.claims;
   const pathname = request.nextUrl.pathname;
 
   const publicRoutes = [
     "/login",
     "/forgot-password",
+    "/verify-email",
     "/set-password",
-    "/auth/confirm",
   ];
 
   const isPublic =
-    publicRoutes.includes(pathname);
+    publicRoutes.includes(pathname) ||
+    pathname.startsWith("/auth/");
 
   if (!claims && !isPublic) {
     const url = request.nextUrl.clone();
-
     url.pathname = "/login";
 
-    const redirect = NextResponse.redirect(url);
-
-    response.cookies.getAll().forEach((cookie) => {
-      redirect.cookies.set(cookie);
-    });
-
-    return redirect;
+    return copyCookies(response, NextResponse.redirect(url));
   }
 
   if (claims && !isPublic) {
@@ -76,19 +69,23 @@ export async function updateSession(request: NextRequest) {
 
     if (!allowed) {
       const url = request.nextUrl.clone();
-
       url.pathname = "/login";
       url.searchParams.set("reason", "not-approved");
 
-      const redirect = NextResponse.redirect(url);
-
-      response.cookies.getAll().forEach((cookie) => {
-        redirect.cookies.set(cookie);
-      });
-
-      return redirect;
+      return copyCookies(response, NextResponse.redirect(url));
     }
   }
 
   return response;
+}
+
+function copyCookies(
+  original: NextResponse,
+  destination: NextResponse
+) {
+  original.cookies.getAll().forEach((cookie) => {
+    destination.cookies.set(cookie);
+  });
+
+  return destination;
 }

@@ -23,10 +23,7 @@ export default function ForgotPasswordPage() {
 
       const { error } =
         await supabase.auth.resetPasswordForEmail(
-          email.trim(),
-          {
-            redirectTo: `${window.location.origin}/auth/confirm`,
-          }
+          email.trim()
         );
 
       if (error) {
@@ -34,7 +31,7 @@ export default function ForgotPasswordPage() {
       } else {
         setSuccess(true);
         setMessage(
-          "If an account exists for this email, a password reset email will be sent."
+          "If an account exists, a verification code has been sent to its email address."
         );
       }
     } catch {
@@ -47,6 +44,7 @@ export default function ForgotPasswordPage() {
   return (
     <main className="login-screen">
       <section className="login-card">
+
         <div className="login-brand">
           <div className="login-logo">G</div>
           <div>
@@ -59,12 +57,13 @@ export default function ForgotPasswordPage() {
           <span>ACCOUNT RECOVERY</span>
           <h1>Forgot your password?</h1>
           <p>
-            Enter your administrator email address and
-            we'll send you a password reset link.
+            Enter your account email address to receive a
+            password recovery code.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="login-form">
+
           <label htmlFor="email">Email address</label>
 
           <input
@@ -87,8 +86,9 @@ export default function ForgotPasswordPage() {
           )}
 
           <button type="submit" disabled={loading}>
-            {loading ? "Sending..." : "Send reset link"}
+            {loading ? "Sending..." : "Send recovery code"}
           </button>
+
         </form>
 
         <div className="forgot-back">
@@ -98,6 +98,7 @@ export default function ForgotPasswordPage() {
         <div className="login-bottom">
           GoBig Studios Control Center
         </div>
+
       </section>
     </main>
   );
